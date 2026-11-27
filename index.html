@@ -36,6 +36,12 @@ h3:first-of-type{margin-top:0}
 .plan .row.cur{color:var(--neon);font-weight:800}
 .note{color:var(--muted);font-size:13px;text-align:center;margin:6px 0 0}
 .warn{background:#3a2a07;color:#ffd27a;border-radius:12px;padding:9px 12px;font-size:14px;margin:0 0 14px}
+a.card.ig{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);border:1px solid #2a3a66}
+.ig .igi{flex:none;width:44px;height:44px;color:var(--neon)}
+.ig .igi svg{width:100%;height:100%;display:block}
+.ig small{display:block;color:var(--muted);font-size:13px}
+.ig b{font-size:21px;color:var(--neon)}
+.ig .go{margin-left:auto;font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap}
 .empty{text-align:center;padding:30px 10px;color:var(--muted)}
 .empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:8px}
 </style>
@@ -53,6 +59,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const dec=s=>{try{return decodeURIComponent(String(s).replace(/_/g,' '));}catch(e){return s;}};
 const tm=s=>s&&s.length===4?s.slice(0,2)+':'+s.slice(2):'';
 const KEY='padelPlan.me';
+const IG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg>';
 function parse(){
   const h=location.hash.replace(/^#/,''); if(!h) return null;
   const f=h.split('~'); if(!/^p[12]$/.test(f[0])) return null;
@@ -62,7 +69,8 @@ function parse(){
     return{g,court:'',slots:sl?sl.split(',').map(pair):[],bye:bye?ix(bye):null};});
   const courts=(f[3]||'').split(',').map(dec);groups.forEach((x,i)=>{x.court=courts[i]||String(i+1);});
   const ko=(f[10]||'')?f[10].split(',').map(pair):null;
-  return{at:tm(f[1]),round:f[2],courts,names,times:(f[5]||'').split(',').map(tm),groups,plan:(f[9]||'').split(',').map(tm),ko,delay:+f[11]||0};
+  return{at:tm(f[1]),round:f[2],courts,names,times:(f[5]||'').split(',').map(tm),groups,plan:(f[9]||'').split(',').map(tm),ko,delay:+f[11]||0,
+    ig:dec(f[12]||'').replace(/[^A-Za-z0-9._]/g,'')};
 }
 function minutes(t){const m=/^(\d\d):(\d\d)$/.exec(t||'');return m?+m[1]*60+ +m[2]:null;}
 function nowMin(){const d=new Date();return d.getHours()*60+d.getMinutes();}
@@ -102,6 +110,8 @@ function render(){
     } else {big='Gruppen kommen gleich';sub='Sobald alle da sind, steht hier dein erstes Spiel.';}
     h+=`<div class="card mine"><h2>Dein n\u00e4chstes Spiel</h2><div class="big">${big}<small>${sub}</small></div>${next?`<div class="next">${next}</div>`:''}</div>`;
   }
+  /* Instagram */
+  if(d.ig) h+=`<a class="card ig" href="https://www.instagram.com/${d.ig}/" target="_blank" rel="noopener"><span class="igi">${IG}</span><span><small>Folgt uns auf Instagram</small><b>@${esc(d.ig)}</b></span><span class="go">\u00d6ffnen \u2192</span></a>`;
   /* Alle Spiele */
   if(isKO&&d.ko){
     const lab=[['Halbfinale 1',0,d.plan[R]],['Halbfinale 2',1,d.plan[R]],['Finale',0,d.plan[R+1]],['Spiel um Platz 3',1,d.plan[R+1]]];
